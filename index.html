@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d5c56">
+<title>حجز موعد</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --teal:#0d5c56; --teal-2:#12786f; --mint:#e8f4f1; --mint-2:#f4faf8;
+  --ink:#12312e; --muted:#5d7a76; --line:#dcebe7; --white:#fff;
+  --amber:#a8650b; --amber-bg:#fdf3e3; --radius:20px;
+  --shadow:0 8px 24px rgba(13,92,86,.08); --shadow-sm:0 2px 8px rgba(13,92,86,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  background:var(--mint-2); color:var(--ink); font-size:16px; line-height:1.7;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;background:var(--mint-2);position:relative}
+.banner{background:var(--amber-bg);color:var(--amber);font-size:13px;padding:9px 16px;text-align:center;border-bottom:1px solid #f3e2c6;line-height:1.5}
+.top{background:linear-gradient(160deg,#0d5c56 0%,#12786f 100%);color:#fff;padding:26px 20px 22px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;left:-40px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:12px;position:relative}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
+.logo svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:20px;margin:0;font-weight:700;line-height:1.4}
+.doc{font-size:14px;opacity:.92;margin:2px 0 0}
+.tag{display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12.5px;padding:5px 12px;border-radius:999px;position:relative}
+main{padding:18px 16px 40px}body.hasbar main{padding-bottom:120px}
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px;margin-bottom:14px}
+.rows{display:grid;gap:12px}
+.row{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;color:var(--ink)}
+.row svg{width:20px;height:20px;flex:0 0 auto;margin-top:3px;stroke:var(--teal-2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row b{display:block;font-weight:600;font-size:13px;color:var(--muted);margin-bottom:1px}
+.row span{display:block}
+h2{font-size:15px;margin:22px 4px 10px;font-weight:700;color:var(--ink)}
+.days{display:flex;gap:9px;overflow-x:auto;padding:2px 4px 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;min-width:66px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:9px 6px;text-align:center;cursor:pointer;transition:.15s;font-family:inherit;color:var(--ink)}
+.day .w{font-size:12.5px;color:var(--muted);display:block}
+.day .d{font-size:18px;font-weight:700;display:block;line-height:1.35}
+.day .m{font-size:11.5px;color:var(--muted);display:block}
+.day[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(13,92,86,.22)}
+.day[aria-pressed="true"] .w,.day[aria-pressed="true"] .m{color:rgba(255,255,255,.85)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.slot{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 4px;font-size:15px;font-weight:600;font-family:inherit;color:var(--ink);cursor:pointer;transition:.15s;min-height:50px}
+.slot[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(13,92,86,.2)}
+.slot:disabled{background:#f2f6f5;color:#a9bcb8;border-color:#e9f0ee;text-decoration:line-through;cursor:not-allowed}
+.empty{color:var(--muted);font-size:14px;background:#fff;border:1.5px dashed var(--line);border-radius:16px;padding:18px;text-align:center}
+.hint{font-size:13px;color:var(--muted);line-height:1.65;margin:14px 4px 0;display:flex;gap:8px}
+.hint svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bar{position:fixed;bottom:0;right:0;left:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .sum{flex:1;font-size:13.5px;color:var(--muted);line-height:1.45}
+.bar .sum b{display:block;color:var(--ink);font-size:15px;font-weight:700}
+.btn{border:0;border-radius:16px;padding:15px 22px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;min-height:54px;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn-main{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(13,92,86,.24)}
+.btn-main:disabled{background:#c9d8d5;box-shadow:none;color:#fff}
+.btn-wa{background:#1faa5a;color:#fff;box-shadow:0 8px 20px rgba(31,170,90,.24);width:100%}
+.btn-wa svg{width:22px;height:22px;fill:#fff}
+.btn-ghost{background:#fff;color:var(--teal);border:1.5px solid var(--line);width:100%}
+label.f{display:block;margin-bottom:14px}
+label.f > span{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=tel],textarea,select{
+  width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line);border-radius:14px;padding:14px;outline:none;transition:.15s}
+input:focus,textarea:focus,select:focus{border-color:var(--teal-2);box-shadow:0 0 0 3px rgba(18,120,111,.1)}
+textarea{min-height:80px;resize:vertical}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.seg button{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 6px;font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;min-height:50px}
+.seg button[aria-pressed="true"]{background:var(--mint);border-color:var(--teal-2);color:var(--teal)}
+.back{background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;padding:6px 4px;margin-bottom:6px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pv{background:#e7efe9;border-radius:18px;padding:12px;background-image:linear-gradient(rgba(13,92,86,.04),rgba(13,92,86,.04))}
+.pv .bubble{background:#fff;border-radius:14px 14px 4px 14px;padding:13px 14px;font-size:15px;line-height:1.95;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.pv .meta{font-size:11.5px;color:#6b7f7a;text-align:left;margin-top:6px}
+.note{background:var(--mint);border:1px solid #cfe6e0;color:#0d5c56;border-radius:16px;padding:13px 14px;font-size:13.5px;line-height:1.7;margin-top:14px;display:flex;gap:9px}
+.note svg{width:19px;height:19px;flex:0 0 auto;margin-top:3px;stroke:#0d5c56;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.done{text-align:center;padding:30px 10px}
+.done .ok{width:74px;height:74px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:0 auto 16px}
+.done .ok svg{width:36px;height:36px;stroke:var(--teal);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.done h3{font-size:19px;margin:0 0 8px}
+.done p{color:var(--muted);font-size:14.5px;margin:0 auto 20px;max-width:320px}
+footer{text-align:center;font-size:12px;color:#93a9a5;padding:0 20px 30px}
+footer a{color:#93a9a5;text-decoration:none;border-bottom:1px dotted #c3d3d0}
+.err{color:#b3261e;font-size:13px;margin:-6px 0 12px}
+@media (max-width:360px){.slot{font-size:14px}.slots{gap:7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner" id="demoBanner" hidden>نسخة تجريبية للعرض — اسم العيادة وبياناتها ورقمها تجريبية وليست عيادة حقيقية</div>
+
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-10a4.5 4.5 0 0 1 7-3.7A4.5 4.5 0 0 1 19 11c0 5.4-7 10-7 10Z"/></svg></div>
+      <div>
+        <h1 id="clinicName">اسم العيادة</h1>
+        <p class="doc" id="docLine">د. اسم الطبيب — التخصص</p>
+      </div>
+    </div>
+    <span class="tag">حجز موعد أونلاين</span>
+  </div>
+
+  <main>
+    <!-- الخطوة ١: اختيار الميعاد -->
+    <section id="view-book">
+      <div class="card rows" style="margin-top:0">
+        <div class="row"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5-6.5-10a6.5 6.5 0 1 1 13 0C18.5 16 12 21 12 21Z"/><circle cx="12" cy="11" r="2.4"/></svg>
+          <div><b>العنوان</b><span id="addrText">—</span></div></div>
+        <div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+          <div><b>مواعيد العمل</b><span id="hoursText">—</span></div></div>
+        <div class="row"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z"/></svg>
+          <div><b>للتواصل</b><span id="phoneText">—</span></div></div>
+      </div>
+
+      <div class="note" style="margin-top:0"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M8.6 11.5h.1M12 11.5h.1M15.4 11.5h.1"/></svg>
+        <div>اختار اليوم والميعاد، وبعدها الحجز بيتبعت للعيادة على واتساب وهي اللي بتأكد الميعاد.</div></div>
+
+      <h2>اختر اليوم</h2>
+      <div class="days" id="days"></div>
+
+      <h2>المواعيد المتاحة</h2>
+      <div class="slots" id="slots"></div>
+      <div class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></svg>
+        <div>المواعيد المعروضة متاحة للحجز، والمواعيد المحجوزة لا تظهر. لو مش لاقي ميعاد مناسب، كلّم العيادة على واتساب.</div></div>
+    </section>
+
+    <!-- الخطوة ٢: بيانات المريض -->
+    <section id="view-form" hidden>
+      <button class="back" data-go="book"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 6l6 6-6 6"/></svg> رجوع للمواعيد</button>
+      <div class="card" style="margin-top:0">
+        <label class="f"><span>الاسم بالكامل</span>
+          <input type="text" id="pName" placeholder="اكتب اسمك" autocomplete="name"></label>
+        <label class="f"><span>رقم الموبايل (اختياري)</span>
+          <input type="tel" id="pPhone" placeholder="01012345678" inputmode="tel" autocomplete="tel"></label>
+        <div class="f" style="margin-bottom:14px"><span style="display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin-bottom:6px">نوع الزيارة</span>
+          <div class="seg" id="segVisit">
+            <button type="button" data-v="كشف" aria-pressed="true">كشف</button>
+            <button type="button" data-v="متابعة" aria-pressed="false">متابعة</button>
+          </div></div>
+        <label class="f" style="margin-bottom:0"><span>ملاحظات للعيادة (اختياري)</span>
+          <textarea id="pNotes" placeholder="مثال: أول زيارة، أو عرض بسيط"></textarea></label>
+      </div>
+      <div class="err" id="formErr" hidden>اكتب الاسم الأول على الأقل.</div>
+      <div class="note"><svg viewBox="0 0 24 24"><path d="M12 8.5v4M12 15.6v.2"/><path d="M10.3 4.2 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/></svg>
+        <div>الحجز بيتبعت للعيادة على واتساب، والعيادة هي اللي بتأكد الميعاد بالرد عليك.</div></div>
+      <div style="height:18px"></div>
+      <button class="btn btn-main" style="width:100%" id="toPreview">معاينة الرسالة</button>
+    </section>
+
+    <!-- الخطوة ٣: معاينة رسالة واتساب -->
+    <section id="view-preview" hidden>
+      <button class="back" data-go="form"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 6l6 6-6 6"/></svg> رجوع للبيانات</button>
+      <h2 style="margin-top:4px">دي الرسالة اللي هتتبعت للعيادة</h2>
+      <div class="pv">
+        <div class="bubble" id="pvText"></div>
+        <div class="meta">واتساب · <span id="pvTo"></span></div>
+      </div>
+      <div class="note"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M8.6 11.5h.1M12 11.5h.1M15.4 11.5h.1"/></svg>
+        <div>لما تدوس «إرسال على واتساب» هيفتح واتساب والرسالة مكتوبة جاهزة، وانت بتدوس إرسال. العيادة بترد عليك هناك لتأكيد الميعاد.</div></div>
+      <div style="height:18px"></div>
+      <button class="btn btn-wa" id="sendWa"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-5.6-4.9c-.4-.7-.6-1.4-.6-2 0-.6.3-1.2.6-1.5.2-.2.4-.3.7-.3h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.3.3-.1.6a8 8 0 0 0 3.6 3.1c.3.1.4.1.6-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .2 0 .6-.1.9Z"/></svg> إرسال على واتساب</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" data-go="book">تغيير الميعاد</button>
+    </section>
+
+    <!-- بعد الإرسال -->
+    <section id="view-sent" hidden>
+      <div class="done">
+        <div class="ok"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></div>
+        <h3>الرسالة جاهزة في واتساب</h3>
+        <p>لو واتساب مفتحش، دوس على زرار واتساب تحت. ابعت الرسالة، والعيادة هترد عليك لتأكيد الميعاد.</p>
+        <button class="btn btn-wa" id="reopenWa">فتح واتساب تاني</button>
+        <div style="height:10px"></div>
+        <button class="btn btn-ghost" id="newBooking">حجز موعد تاني</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="bar" id="bar" hidden>
+    <div class="in">
+      <div class="sum"><b id="barSlot">—</b><span id="barDay">—</span></div>
+      <button class="btn btn-main" id="barGo">متابعة الحجز</button>
+    </div>
+  </div>
+
+  <footer><span id="footName">—</span> · <a href="setup.html">إعداد العيادة</a></footer>
+</div>
+<script>
+/* ---------- بيانات افتراضية للعرض (نسخة تجريبية) ---------- */
+var DEFAULT_CONFIG = {
+  demo: true,
+  clinic: "عيادة [اسم العيادة]",
+  doctor: "د. [اسم الطبيب]",
+  specialty: "[التخصص]",
+  address: "[العنوان — الشارع والمنطقة والمدينة]",
+  whatsapp: "201000000000",
+  phone: "",
+  days: [6,0,1,2,3,4],
+  open: "16:00",
+  close: "21:00",
+  slot: 20,
+  ahead: 14,
+  visitTypes: ["كشف","متابعة"]
+};
+var CFG = DEFAULT_CONFIG, state = { day:null, slot:null, visit:"كشف", lastMsg:"", lastWa:"" };
+
+/* ---------- أدوات ---------- */
+var DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function ar(s){ return String(s).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+function pad(n){ return (n<10?"0":"")+n; }
+function key(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function hm(t){ var p=String(t||"0:0").split(":"); return (+p[0]||0)*60 + (+p[1]||0); }
+function hhmm(mins){ return pad(Math.floor(mins/60))+":"+pad(mins%60); }
+function timeLabel(mins){ var h=Math.floor(mins/60), m=mins%60, suf=h<12?"ص":"م", h12=h%12; if(h12===0)h12=12;
+  return ar(h12+":"+pad(m))+" "+suf; }
+function dateLabel(d){ return DAYS[d.getDay()]+" "+ar(d.getDate())+" "+MONTHS[d.getMonth()]; }
+function digits(s){ return String(s||"").replace(/[^0-9]/g,""); }
+function prettyPhone(n){ n=digits(n); if(!n) return ""; if(n.indexOf("20")===0 && n.length>=12) return "+20 "+n.slice(2,5)+" "+n.slice(5,8)+" "+n.slice(8);
+  if(n.length===11) return n.slice(0,4)+" "+n.slice(4,7)+" "+n.slice(7); return n; }
+function decodeCfg(s){ try{ var b=atob(s.replace(/-/g,"+").replace(/_/g,"/")); var bytes=new Uint8Array(b.length);
+  for(var i=0;i<b.length;i++) bytes[i]=b.charCodeAt(i); return JSON.parse(new TextDecoder().decode(bytes)); }catch(e){ return null; } }
+function loadCfg(){
+  var m = location.hash.match(/c=([^&]+)/);
+  if(m){ var c=decodeCfg(decodeURIComponent(m[1])); if(c){ try{ localStorage.setItem("clinicConfig", JSON.stringify(c)); }catch(e){} return c; } }
+  try{ var raw=localStorage.getItem("clinicConfig"); if(raw) return JSON.parse(raw); }catch(e){}
+  return null;
+}
+function bookedList(){ try{ return JSON.parse(localStorage.getItem("clinicBookings")||"[]"); }catch(e){ return []; } }
+function isBooked(k,slot){ return bookedList().indexOf(k+" "+slot)>=0; }
+function addBooking(k,slot){ var l=bookedList(); l.push(k+" "+slot); try{ localStorage.setItem("clinicBookings", JSON.stringify(l)); }catch(e){} }
+
+/* ---------- رسم الصفحة ---------- */
+function paintHeader(){
+  document.getElementById("clinicName").textContent = CFG.clinic;
+  document.getElementById("docLine").textContent = (CFG.doctor||"") + (CFG.specialty ? " — " + CFG.specialty : "");
+  document.getElementById("addrText").textContent = CFG.address;
+  document.getElementById("hoursText").textContent = hoursSummary();
+  document.getElementById("phoneText").textContent = "\u2066"+prettyPhone(CFG.phone || CFG.whatsapp)+"\u2069";
+  document.getElementById("footName").textContent = CFG.clinic;
+  document.getElementById("demoBanner").hidden = !CFG.demo;
+  document.title = CFG.clinic + " — حجز موعد";
+}
+function hoursSummary(){
+  var names = (CFG.days||[]).slice().sort(function(a,b){ return ((a+1)%7)-((b+1)%7); })
+      .map(function(d){ return DAYS[d]; });
+  var range = timeLabel(hm(CFG.open)) + " إلى " + timeLabel(hm(CFG.close));
+  return names.join("، ") + " · " + range;
+}
+function renderDays(){
+  var box=document.getElementById("days"); box.innerHTML="";
+  var now=new Date(), shown=0;
+  for(var i=0;i<=Math.max(CFG.ahead,0) && shown<30;i++){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    if((CFG.days||[]).indexOf(d.getDay())<0) continue;
+    if(!hasFreeSlot(d)) continue;
+    var b=document.createElement("button");
+    b.type="button"; b.className="day"; b.setAttribute("aria-pressed", state.day===key(d)?"true":"false");
+    b.innerHTML='<span class="w">'+(i===0?"النهاردة":DAYS[d.getDay()])+'</span><span class="d">'+ar(d.getDate())+'</span><span class="m">'+MONTHS[d.getMonth()]+'</span>';
+    b.onclick=function(dt){ return function(){ state.day=key(dt); state.slot=null; renderDays(); renderSlots(); syncBar(); }; }(d);
+    box.appendChild(b); shown++;
+  }
+  if(!shown) box.innerHTML='<div class="empty">لا توجد أيام متاحة للحجز حاليًا. كلّم العيادة على واتساب.</div>';
+}
+function slotsFor(d){
+  var out=[], o=hm(CFG.open), c=hm(CFG.close), st=Math.max(5, +CFG.slot||20);
+  var now=new Date(), cutoff = key(now)===key(d) ? (now.getHours()*60+now.getMinutes()+15) : -1;
+  for(var t=o;t+st<=c;t+=st){ if(t>cutoff) out.push(hhmm(t)); }
+  return out;
+}
+function freeSlots(d){ return slotsFor(d).filter(function(s){ return !isBooked(key(d),s); }); }
+function hasFreeSlot(d){ return freeSlots(d).length>0; }
+function renderSlots(){
+  var box=document.getElementById("slots"); box.innerHTML="";
+  if(!state.day){ box.innerHTML='<div class="empty">اختار اليوم الأول.</div>'; return; }
+  var p=state.day.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+  var list=freeSlots(d);
+  if(!list.length){ box.innerHTML='<div class="empty">كل مواعيد اليوم ده محجوزة. اختار يوم تاني.</div>'; return; }
+  list.forEach(function(s){
+    var b=document.createElement("button");
+    b.type="button"; b.className="slot"; b.textContent=timeLabel(hm(s));
+    b.setAttribute("aria-pressed", state.slot===s?"true":"false");
+    b.onclick=function(){ state.slot=s; renderSlots(); syncBar(); };
+    box.appendChild(b);
+  });
+}
+function syncBar(){
+  var bar=document.getElementById("bar");
+  if(!state.slot){ bar.hidden=true; document.body.classList.remove("hasbar"); return; }
+  document.body.classList.add("hasbar");
+  var p=state.day.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+  document.getElementById("barSlot").textContent=timeLabel(hm(state.slot));
+  document.getElementById("barDay").textContent=dateLabel(d);
+  bar.hidden=false;
+}
+function show(id){
+  ["book","form","preview","sent"].forEach(function(v){ document.getElementById("view-"+v).hidden = v!==id; });
+  var showBar = id==="book" && !!state.slot;
+  document.getElementById("bar").hidden = !showBar;
+  document.body.classList.toggle("hasbar", showBar);
+  window.scrollTo(0,0);
+}
+
+/* ---------- الرسالة ---------- */
+function buildMessage(){
+  var p=state.day.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+  var name=(document.getElementById("pName").value||"").trim();
+  var phone=(document.getElementById("pPhone").value||"").trim();
+  var notes=(document.getElementById("pNotes").value||"").trim();
+  var lines=["السلام عليكم،"];
+  lines.push("عايز أحجز ميعاد في " + CFG.clinic + ".");
+  lines.push("");
+  lines.push("الاسم: " + name);
+  lines.push("اليوم: " + dateLabel(d));
+  lines.push("الميعاد: " + timeLabel(hm(state.slot)));
+  lines.push("نوع الزيارة: " + state.visit);
+  if(phone) lines.push("رقم الموبايل: " + phone);
+  if(notes) lines.push("ملاحظات: " + notes);
+  lines.push("");
+  lines.push("(الرسالة دي جاية من صفحة الحجز)");
+  return lines.join("\n");
+}
+function waLink(msg){
+  return "https://wa.me/" + digits(CFG.whatsapp) + "?text=" + encodeURIComponent(msg);
+}
+
+/* ---------- الأحداث ---------- */
+document.getElementById("segVisit").addEventListener("click", function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  state.visit=b.dataset.v;
+  Array.prototype.forEach.call(this.children, function(c){ c.setAttribute("aria-pressed", c===b?"true":"false"); });
+});
+document.getElementById("barGo").onclick=function(){ show("form"); };
+document.getElementById("toPreview").onclick=function(){
+  var name=(document.getElementById("pName").value||"").trim();
+  var err=document.getElementById("formErr");
+  if(name.length<2){ err.hidden=false; document.getElementById("pName").focus(); return; }
+  err.hidden=true;
+  state.lastMsg=buildMessage(); state.lastWa=waLink(state.lastMsg);
+  document.getElementById("pvText").textContent=state.lastMsg;
+  document.getElementById("pvTo").textContent="\u2066"+prettyPhone(CFG.whatsapp)+"\u2069";
+  show("preview");
+};
+document.getElementById("sendWa").onclick=function(){
+  window.open(state.lastWa, "_blank");
+  addBooking(state.day, state.slot);
+  show("sent");
+};
+document.getElementById("reopenWa").onclick=function(){ window.open(state.lastWa,"_blank"); };
+document.getElementById("newBooking").onclick=function(){
+  state.slot=null; document.getElementById("pName").value=""; document.getElementById("pNotes").value="";
+  renderDays(); renderSlots(); syncBar(); show("book");
+};
+document.addEventListener("click", function(e){
+  var g=e.target.closest("[data-go]"); if(!g) return;
+  show(g.dataset.go);
+});
+
+/* ---------- تشغيل ---------- */
+(function init(){
+  var c=loadCfg(); if(c) CFG=Object.assign({}, DEFAULT_CONFIG, c);
+  if(!CFG.visitTypes || !CFG.visitTypes.length) CFG.visitTypes=["كشف","متابعة"];
+  document.querySelectorAll("#segVisit button").forEach(function(b,i){
+    if(i>0) b.remove();
+  });
+  var seg=document.getElementById("segVisit");
+  seg.innerHTML="";
+  CFG.visitTypes.slice(0,2).forEach(function(v,i){
+    var b=document.createElement("button"); b.type="button"; b.dataset.v=v; b.textContent=v;
+    b.setAttribute("aria-pressed", i===0?"true":"false"); seg.appendChild(b);
+  });
+  state.visit=CFG.visitTypes[0];
+  paintHeader(); renderDays();
+  var firstDay=document.querySelector("#days .day");
+  if(firstDay){ firstDay.click(); }
+  renderSlots(); syncBar();
+  if("serviceWorker" in navigator && location.protocol==="https:"){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
