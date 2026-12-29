@@ -1,0 +1,10 @@
+{
+  "name": "حجز موعد",
+  "short_name": "حجز موعد",
+  "dir": "rtl",
+  "lang": "ar",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4faf8",
+  "theme_color": "#0d5c56"
+}
