@@ -1,1 +1,205 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d5c56">
+<title>إعداد العيادة</title>
+<style>
+:root{--teal:#0d5c56;--teal-2:#12786f;--mint:#e8f4f1;--mint-2:#f4faf8;--ink:#12312e;--muted:#5d7a76;--line:#dcebe7;--amber:#a8650b;--amber-bg:#fdf3e3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--mint-2);color:var(--ink);font-size:16px;line-height:1.7}
+.wrap{max-width:520px;margin:0 auto;padding:0 0 60px}
+.top{background:linear-gradient(160deg,#0d5c56,#12786f);color:#fff;padding:22px 20px 20px;border-radius:0 0 26px 26px}
+.top h1{margin:0;font-size:19px}
+.top p{margin:6px 0 0;font-size:13.5px;opacity:.9;line-height:1.6}
+main{padding:18px 16px}
+.card{background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(13,92,86,.06);padding:16px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 12px;color:var(--muted);font-weight:700;letter-spacing:.2px}
+label.f{display:block;margin-bottom:13px}
+label.f>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal-2);box-shadow:0 0 0 3px rgba(18,120,111,.1)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.days label{display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 4px;font-size:13.5px;cursor:pointer}
+.days input{width:auto;margin:0;accent-color:var(--teal)}
+.days label:has(input:checked){background:var(--mint);border-color:var(--teal-2);color:var(--teal);font-weight:600}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;min-height:52px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-main{background:var(--teal);color:#fff;box-shadow:0 8px 20px rgba(13,92,86,.2)}
+.btn-2{background:#fff;color:var(--teal);border:1.5px solid var(--line)}
+.btn-3{background:transparent;color:#8a6b52;border:1.5px solid #eee2d4}
+.out{background:var(--mint);border:1px solid #cfe6e0;border-radius:14px;padding:12px;font-size:13px;word-break:break-all;color:#0b4d47;font-family:ui-monospace,Menlo,monospace;direction:ltr;text-align:left;line-height:1.6}
+.steps{font-size:13.5px;color:var(--muted);line-height:1.8;padding-inline-start:18px;margin:8px 0 0}
+.steps li{margin-bottom:6px}
+.toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%) translateY(20px);background:var(--ink);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translateX(50%) translateY(0)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:8px}
+a.link{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>إعداد العيادة</h1>
+    <p>املأ البيانات مرة واحدة، وبعدها الصفحة بتبقى جاهزة لحجز المرضى. البيانات بتتحفظ على الجهاز ده، والرابط اللي هيطلع في الآخر هو صفحة العيادة اللي تبعتها للمرضى.</p>
+  </div>
+  <main>
+    <div class="card">
+      <h2>بيانات العيادة</h2>
+      <label class="f"><span>اسم العيادة</span><input id="cClinic" placeholder="عيادة ..."></label>
+      <div class="two">
+        <label class="f"><span>اسم الطبيب</span><input id="cDoctor" placeholder="د. ..."></label>
+        <label class="f"><span>التخصص</span><input id="cSpec" placeholder="باطنة"></label>
+      </div>
+      <label class="f"><span>العنوان</span><input id="cAddr" placeholder="الشارع، المنطقة، المدينة"></label>
+      <label class="f"><span>رقم واتساب العيادة (بكود الدولة)</span><input id="cWa" inputmode="tel" placeholder="201234567890"></label>
+      <label class="f" style="margin-bottom:0"><span>رقم التليفون للعرض (اختياري)</span><input id="cPhone" inputmode="tel" placeholder="0481234567"></label>
+    </div>
 
+    <div class="card">
+      <h2>أيام ومواعيد العمل</h2>
+      <div class="days" id="cDays">
+        <label><input type="checkbox" value="6">السبت</label>
+        <label><input type="checkbox" value="0">الأحد</label>
+        <label><input type="checkbox" value="1">الاثنين</label>
+        <label><input type="checkbox" value="2">الثلاثاء</label>
+        <label><input type="checkbox" value="3">الأربعاء</label>
+        <label><input type="checkbox" value="4">الخميس</label>
+        <label><input type="checkbox" value="5">الجمعة</label>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <label class="f" style="margin-bottom:0"><span>من</span><select id="cOpen"></select></label>
+        <label class="f" style="margin-bottom:0"><span>إلى</span><select id="cClose"></select></label>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <label class="f" style="margin-bottom:0"><span>مدة الكشف</span>
+          <select id="cSlot"><option value="10">١٠ دقايق</option><option value="15">١٥ دقيقة</option><option value="20" selected>٢٠ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option></select></label>
+        <label class="f" style="margin-bottom:0"><span>الحجز كام يوم لقدام</span>
+          <select id="cAhead"><option value="7">أسبوع</option><option value="14" selected>أسبوعين</option><option value="30">شهر</option></select></label>
+      </div>
+      <label class="f" style="margin:12px 0 0"><span>أنواع الزيارة (بينهم فاصلة)</span><input id="cVisit" value="كشف، متابعة"></label>
+    </div>
+
+    <button class="btn btn-main" id="save">حفظ وتوليد رابط العيادة</button>
+    <div class="card" style="margin-top:14px">
+      <h2>رابط العيادة</h2>
+      <div class="out" id="outLink">لسه ما اتولدش — دوس حفظ فوق</div>
+      <div style="height:10px"></div>
+      <div class="two">
+        <button class="btn btn-2" id="copyLink">نسخ الرابط</button>
+        <button class="btn btn-2" id="openLink">فتح الصفحة</button>
+      </div>
+      <ol class="steps">
+        <li>افتح الرابط على موبايلك وتأكد إن البيانات صح.</li>
+        <li>ابعت الرابط للمرضى، أو حطه في البايو والبوستات.</li>
+        <li>لو غيّرت أي بيانات، اضغط حفظ تاني وهيطلع رابط جديد.</li>
+      </ol>
+      <p class="note">الرابط فيه بيانات العيادة نفسه، فمش محتاج سيرفر ولا تسجيل دخول. أي حد يفتح الرابط بيشوف نفس المواعيد.</p>
+    </div>
+    <div class="card">
+      <h2>نسخة احتياطية</h2>
+      <div class="two">
+        <button class="btn btn-2" id="copyJson">نسخ الإعدادات</button>
+        <button class="btn btn-2" id="importJson">استرجاع الإعدادات</button>
+      </div>
+      <p class="note">النسخ بيدي كود تقدر تحفظه عندك، والاسترجاع بيرجّع البيانات منه تاني على أي جهاز.</p>
+    </div>
+    <button class="btn btn-3" id="clear">مسح الإعدادات من الجهاز</button>
+  </main>
+</div>
+<div class="toast" id="toast">تم</div>
+<script>
+var F = {
+  clinic:"cClinic", doctor:"cDoctor", specialty:"cSpec", address:"cAddr",
+  whatsapp:"cWa", phone:"cPhone", open:"cOpen", close:"cClose"
+};
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n<10?"0":"")+n; }
+function ar(s){ return String(s).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+function fillTimes(){
+  var opts="";
+  for(var m=7*60;m<=23*60;m+=30){
+    var h=Math.floor(m/60), mi=m%60, suf=h<12?"ص":"م", h12=h%12; if(h12===0)h12=12;
+    opts+='<option value="'+pad(h)+':'+pad(mi)+'">'+ar(h12+':'+pad(mi))+" "+suf+'</option>';
+  }
+  $("cOpen").innerHTML=opts; $("cClose").innerHTML=opts;
+  $("cOpen").value="16:00"; $("cClose").value="21:00";
+}
+function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("on"); setTimeout(function(){ el.classList.remove("on"); },1600); }
+function b64u(str){
+  var bytes=new TextEncoder().encode(str), bin="";
+  for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function unb64u(s){
+  var b=atob(s.replace(/-/g,"+").replace(/_/g,"/")), bytes=new Uint8Array(b.length);
+  for(var i=0;i<b.length;i++) bytes[i]=b.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function readForm(){
+  var c={ demo:false };
+  for(var k in F){ c[k]=($(F[k]).value||"").trim(); }
+  c.days = Array.prototype.slice.call(document.querySelectorAll("#cDays input:checked")).map(function(i){ return +i.value; });
+  c.slot = +$("cSlot").value; c.ahead = +$("cAhead").value;
+  c.visitTypes = ($("cVisit").value||"كشف، متابعة").split(/[،,]/).map(function(s){ return s.trim(); }).filter(Boolean).slice(0,2);
+  if(!c.days.length) c.days=[6,0,1,2,3,4];
+  if(!c.visitTypes.length) c.visitTypes=["كشف"];
+  return c;
+}
+function fillForm(c){
+  for(var k in F){ if(c[k]!==undefined) $(F[k]).value=c[k]; }
+  document.querySelectorAll("#cDays input").forEach(function(i){ i.checked=(c.days||[]).indexOf(+i.value)>=0; });
+  if(c.slot) $("cSlot").value=String(c.slot);
+  if(c.ahead) $("cAhead").value=String(c.ahead);
+  if(c.visitTypes) $("cVisit").value=c.visitTypes.join("، ");
+}
+function linkFor(c){
+  var base=location.href.replace(/setup\.html.*$/,"");
+  return base + "index.html#c=" + b64u(JSON.stringify(c));
+}
+function save(){
+  var c=readForm();
+  if(!c.clinic){ toast("اكتب اسم العيادة الأول"); $("cClinic").focus(); return; }
+  if(!/^[0-9]{8,15}$/.test(c.whatsapp.replace(/[^0-9]/g,""))){ toast("رقم الواتساب لازم يكون بكود الدولة وأرقام بس"); $("cWa").focus(); return; }
+  c.whatsapp=c.whatsapp.replace(/[^0-9]/g,"");
+  try{ localStorage.setItem("clinicConfig", JSON.stringify(c)); }catch(e){}
+  $("outLink").textContent = linkFor(c);
+  toast("تم الحفظ وتوليد الرابط");
+  $("outLink").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("save").onclick=save;
+$("copyLink").onclick=function(){
+  var t=$("outLink").textContent;
+  if(t.indexOf("لسه")===0){ toast("دوس حفظ الأول"); return; }
+  navigator.clipboard.writeText(t).then(function(){ toast("تم نسخ الرابط"); },function(){ toast("انسخه من فوق"); });
+};
+$("openLink").onclick=function(){
+  var t=$("outLink").textContent;
+  if(t.indexOf("لسه")===0){ toast("دوس حفظ الأول"); return; }
+  window.open(t,"_blank");
+};
+$("copyJson").onclick=function(){
+  var c=readForm();
+  navigator.clipboard.writeText(b64u(JSON.stringify(c))).then(function(){ toast("تم نسخ الإعدادات"); },function(){ toast("النسخ مش متاح"); });
+};
+$("importJson").onclick=function(){
+  var s=prompt("الصق كود الإعدادات:");
+  if(!s) return;
+  try{ fillForm(JSON.parse(unb64u(s.trim()))); save(); }catch(e){ toast("الكود مش صحيح"); }
+};
+$("clear").onclick=function(){
+  if(!confirm("هتمسح بيانات العيادة من الجهاز ده. متأكد؟")) return;
+  localStorage.removeItem("clinicConfig");
+  $("outLink").textContent="لسه ما اتولدش — دوس حفظ فوق";
+  toast("تم المسح");
+};
+(function init(){
+  fillTimes();
+  var raw=null; try{ raw=localStorage.getItem("clinicConfig"); }catch(e){}
+  if(raw){ try{ var c=JSON.parse(raw); fillForm(c); $("outLink").textContent=linkFor(c); }catch(e){} }
+  else{ document.querySelectorAll("#cDays input").forEach(function(i){ i.checked=[6,0,1,2,3,4].indexOf(+i.value)>=0; }); }
+})();
+</script>
+</body>
+</html>
